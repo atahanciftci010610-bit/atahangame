@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS ORANGE | 20 Oyun & AI Portalı</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0c;
+            --bg-card: #141418;
+            --orange: #ff6b00;
+            --orange-hover: #ff8c33;
+            --text-main: #f4f4f6;
+            --text-muted: #9ca3af;
+            --border: #27272f;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; }
+        
+        /* Header */
+        header {
+            background: #000;
+            border-bottom: 2px solid var(--orange);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: 1px; }
+        .logo span { color: var(--orange); }
+        .search-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            width: 260px;
+            outline: none;
+        }
+        .search-bar:focus { border-color: var(--orange); }
+
+        /* Main Layout */
+        .container { display: flex; flex: 1; max-width: 1400px; width: 100%; margin: 0 auto; padding: 1.5rem; gap: 1.5rem; }
+        
+        /* Games Grid */
+        .games-section { flex: 3; }
+        .section-title { margin-bottom: 1rem; font-size: 1.2rem; border-left: 4px solid var(--orange); padding-left: 10px; }
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+        .game-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .game-card:hover { border-color: var(--orange); transform: translateY(-4px); box-shadow: 0 4px 15px rgba(255, 107, 0, 0.2); }
+        .game-icon { font-size: 2.2rem; margin-bottom: 0.5rem; }
+        .game-title { font-weight: bold; font-size: 0.95rem; margin-bottom: 0.3rem; }
+        .game-cat { font-size: 0.75rem; color: var(--orange); text-transform: uppercase; }
+
+        /* AI Assistant Panel */
+        .ai-panel {
+            flex: 1;
+            min-width: 300px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 110px);
+            position: sticky;
+            top: 85px;
+        }
+        .ai-header {
+            background: linear-gradient(90deg, #1a1a20, #25160b);
+            padding: 1rem;
+            border-bottom: 1px solid var(--orange);
+            border-radius: 12px 12px 0 0;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ai-dot { width: 10px; height: 10px; background: var(--orange); border-radius: 50%; box-shadow: 0 0 8px var(--orange); }
+        .chat-box { flex: 1; padding: 1rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.9rem; }
+        .msg { padding: 0.7rem 0.9rem; border-radius: 8px; max-width: 85%; line-height: 1.4; }
+        .msg.ai { background: #1f1f26; border-left: 3px solid var(--orange); align-self: flex-start; }
+        .msg.user { background: var(--orange); color: #000; font-weight: 500; align-self: flex-end; }
+        .chat-input-area { display: flex; padding: 0.8rem; border-top: 1px solid var(--border); gap: 0.5rem; }
+        .chat-input { flex: 1; background: #0a0a0c; border: 1px solid var(--border); color: white; padding: 0.6rem; border-radius: 6px; outline: none; }
+        .chat-input:focus { border-color: var(--orange); }
+        .btn-send { background: var(--orange); color: #000; border: none; padding: 0 1rem; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .btn-send:hover { background: var(--orange-hover); }
+
+        /* Modal for Playing Games */
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+            justify-content: center; align-items: center; z-index: 200;
+        }
+        .modal-content {
+            background: var(--bg-card); border: 2px solid var(--orange); border-radius: 12px;
+            width: 90%; max-width: 550px; padding: 1.5rem; text-align: center; position: relative;
+        }
+        .close-btn { position: absolute; top: 12px; right: 16px; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+        .close-btn:hover { color: var(--orange); }
+        #game-stage { margin-top: 1rem; min-height: 280px; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #0a0a0c; border-radius: 8px; padding: 1rem; border: 1px solid var(--border); }
+        
+        /* Interactive Elements inside Games */
+        .game-btn { background: var(--orange); color: #000; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; margin: 5px; font-size: 1rem; }
+        .game-btn:hover { background: var(--orange-hover); }
+        canvas { background: #000; border: 1px solid var(--orange); }
+
+        @media (max-width: 850px) {
+            .container { flex-direction: column; }
+            .ai-panel { height: 400px; position: static; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">NEXUS<span>ORANGE</span></div>
+    <input type="text" class="search-bar" id="searchInput" placeholder="20 oyun içinde ara..." onkeyup="filterGames()">
+</header>
+
+<div class="container">
+    <div class="games-section">
+        <h2 class="section-title">20 Mini Oyun Koleksiyonu</h2>
+        <div class="games-grid" id="gamesGrid"></div>
+    </div>
+
+    <div class="ai-panel">
+        <div class="ai-header"><div class="ai-dot"></div> NEXUS AI Asistan</div>
+        <div class="chat-box" id="chatBox">
+            <div class="msg ai">Merhaba! Ben Nexus AI. Sitedeki 20 oyundan birini önerebilir, kurallarını anlatabilir veya seninle sohbet edebilirim. Ne oynamak istersin?</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="userInput" placeholder="Oyun öner, ipucu sor..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button class="btn-send" onclick="sendMessage()">Gönder</button>
+        </div>
+    </div>
+</div>
+
+<!-- Oyun Ekranı Modalı -->
+<div class="modal" id="gameModal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle" style="color: var(--orange);">Oyun Başlığı</h2>
+        <div id="game-stage"></div>
+    </div>
+</div>
+
+<script>
+    // 20 Oyun Listesi
+    const games = [
+        { id: 1, title: "Sayı Tahmin", cat: "Zeka", icon: "🔢", type: "guess" },
+        { id: 2, title: "Taş Kağıt Makas", cat: "Klasik", icon: "✂️", type: "rps" },
+        { id: 3, title: "Refleks Testi", cat: "Hız", icon: "⚡", type: "reflex" },
+        { id: 4, title: "Hızlı Tıklama", cat: "Aksiyon", icon: "👆", type: "clicker" },
+        { id: 5, title: "Matematik Düellosu", cat: "Eğitim", icon: "➕", type: "math" },
+        { id: 6, title: "Yılan Oyunu", cat: "Arcade", icon: "🐍", type: "snake" },
+        { id: 7, title: "XOX (Tic-Tac-Toe)", cat: "Strateji", icon: "❌", type: "ttt" },
+        { id: 8, title: "Hafıza Kartları", cat: "Hafıza", icon: "🃏", type: "memory" },
+        { id: 9, title: "Zar Atışı", cat: "Şans", icon: "🎲", type: "dice" },
+        { id: 10, title: "Yazı Tura", cat: "Şans", icon: "🪙", type: "coin" },
+        { id: 11, title: "Renk Körlüğü Testi", cat: "Dikkat", icon: "🎨", type: "color" },
+        { id: 12, title: "Kelime Karıştırma", cat: "Kelime", icon: "🔤", type: "scramble" },
+        { id: 13, title: "Mayın Tarlası Mini", cat: "Strateji", icon: "💣", type: "mine" },
+        { id: 14, title: "Köstebeğe Vur", cat: "Arcade", icon: "🔨", type: "whack" },
+        { id: 15, title: "Zamanlayıcı Durdur", cat: "Hassasiyet", icon: "⏱️", type: "timer" },
+        { id: 16, title: "Şifre Kırıcı", cat: "Bulmaca", icon: "🔐", type: "pin" },
+        { id: 17, title: "Bilgi Yarışması", cat: "Kültür", icon: "🧠", type: "quiz" },
+        { id: 18, title: "Uzay Savunması", cat: "Nişancı", icon: "🚀", type: "shooter" },
+        { id: 19, title: "Sayı Hafızası", cat: "Hafıza", icon: "👁️", type: "nummem" },
+        { id: 20, title: "Şans Çarkı", cat: "Şans", icon: "🎡", type: "wheel" }
+    ];
+
+    let activeInterval = null;
+
+    // Oyun Kartlarını Oluştur
+    function renderGames(list) {
+        const grid = document.getElementById('gamesGrid');
+        grid.innerHTML = '';
+        list.forEach(g => {
+            const card = document.createElement('div');
+            card.className = 'game-card';
+            card.onclick = () => launchGame(g);
+            card.innerHTML = `
+                <div class="game-icon">${g.icon}</div>
+                <div class="game-title">${g.id}. ${g.title}</div>
+                <div class="game-cat">${g.cat}</div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function filterGames() {
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        renderGames(games.filter(g => g.title.toLowerCase().includes(q) || g.cat.toLowerCase().includes(q)));
+    }
+
+    function closeModal() {
+        document.getElementById('gameModal').style.display = 'none';
+        if (activeInterval) clearInterval(activeInterval);
+    }
+
+    // 20 Oyunun Çalıştırma Motoru
+    function launchGame(game) {
+        if (activeInterval) clearInterval(activeInterval);
+        document.getElementById('gameModal').style.display = 'flex';
+        document.getElementById('modalTitle').innerText = `${game.icon} ${game.title}`;
+        const stage = document.getElementById('game-stage');
+        stage.innerHTML = '';
+
+        switch(game.type) {
+            case 'guess': {
+                const secret = Math.floor(Math.random() * 100) + 1;
+                let attempts = 0;
+                stage.innerHTML = `<p>1 ile 100 arasında bir sayı tuttum.</p><br>
+                    <input type="number" id="gIn" style="padding:8px;width:100px;text-align:center;">
+                    <button class="game-btn" id="gBtn">Tahmin Et</button>
+                    <p id="gRes" style="margin-top:10px;color:var(--orange);"></p>`;
+                document.getElementById('gBtn').onclick = () => {
+                    attempts++;
+                    const val = Number(document.getElementById('gIn').value);
+                    const res = document.getElementById('gRes');
+                    if (val === secret) res.innerText = `Tebrikler! ${attempts} denemede bildin!`;
+                    else if (val < secret) res.innerText = "Daha BÜYÜK bir sayı söyle!";
+                    else res.innerText = "Daha KÜÇÜK bir sayı söyle!";
+                };
+                break;
+            }
+            case 'rps': {
+                stage.innerHTML = `<p>Hamleni Seç:</p><br>
+                    <div>
+                        <button class="game-btn" onclick="playRPS('Taş')">🪨 Taş</button>
+                        <button class="game-btn" onclick="playRPS('Kağıt')">📄 Kağıt</button>
+                        <button class="game-btn" onclick="playRPS('Makas')">✂️ Makas</button>
+                    </div>
+                    <p id="rpsRes" style="margin-top:15px;"></p>`;
+                window.playRPS = (user) => {
+                    const opts = ['Taş', 'Kağıt', 'Makas'];
+                    const ai = opts[Math.floor(Math.random()*3)];
+                    let outcome = user === ai ? "Berabere!" : 
+                        ((user==='Taş'&&ai==='Makas')||(user==='Kağıt'&&ai==='Taş')||(user==='Makas'&&ai==='Kağıt')) ? "Kazandın!" : "AI Kazandı!";
+                    document.getElementById('rpsRes').innerHTML = `Sen: <b>${user}</b> | AI: <b>${ai}</b><br><span style="color:var(--orange);font-size:1.2rem;">${outcome}</span>`;
+                };
+                break;
+            }
+            case 'reflex': {
+                stage.innerHTML = `<div id="refBox" style="width:100%;height:180px;background:#222;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:8px;font-weight:bold;">Kırmızı olunca tıkla! (Başlamak için tıkla)</div>`;
+                const box = document.getElementById('refBox');
+                let state = 'idle', startTime;
+                box.onclick = () => {
+                    if (state === 'idle') {
+                        state = 'waiting';
+                        box.style.background = '#333';
+                        box.innerText = 'Bekle...';
+                        setTimeout(() => {
+                            if (state === 'waiting') {
+                                state = 'ready';
+                                box.style.background = '#ff6b00';
+                                box.style.color = '#000';
+                                box.innerText = 'ŞİMDİ TIKLA!';
+                                startTime = Date.now();
+                            }
+                        }, Math.random() * 2000 + 1000);
+                    } else if (state === 'ready') {
+                        const diff = Date.now() - startTime;
+                        box.style.background = '#222';
+                        box.style.color = '#fff';
+                        box.innerText = `Tepki Süren: ${diff} ms! (Tekrar için tıkla)`;
+                        state = 'idle';
+                    }
+                };
+                break;
+            }
+            case 'clicker': {
+                let count = 0, timeLeft = 5, started = false;
+                stage.innerHTML = `<p>5 saniyede en fazla tıklamayı yap!</p><br>
+                    <h1 id="clkCount" style="color:var(--orange);">0</h1>
+                    <button class="game-btn" id="clkBtn">TIKLA!</button>
+                    <p id="clkTime">Süre: 5s</p>`;
+                document.getElementById('clkBtn').onclick = () => {
+                    if (!started) {
+                        started = true;
+                        activeInterval = setInterval(() => {
+                            timeLeft--;
+                            document.getElementById('clkTime').innerText = `Süre: ${timeLeft}s`;
+                            if (timeLeft <= 0) {
+                                clearInterval(activeInterval);
+                                document.getElementById('clkBtn').disabled = true;
+                                document.getElementById('clkTime').innerText = `Bitti! Skorun: ${count}`;
+                            }
+                        }, 1000);
+                    }
+                    if (timeLeft > 0) {
+                        count++;
+                        document.getElementById('clkCount').innerText = count;
+                    }
+                };
+                break;
+            }
+            case 'math': {
+                let score = 0;
+                const nextQ = () => {
+                    const a = Math.floor(Math.random()*20)+1, b = Math.floor(Math.random()*20)+1;
+                    stage.innerHTML = `<p>Skor: ${score}</p><h2>${a} + ${b} = ?</h2><br>
+                        <input type="number" id="mIn" style="padding:8px;width:100px;">
+                        <button class="game-btn" id="mBtn">Cevapla</button>`;
+                    document.getElementById('mBtn').onclick = () => {
+                        if (Number(document.getElementById('mIn').value) === a + b) { score++; nextQ(); }
+                        else { stage.innerHTML = `<h3>Yanlış! Doğru cevap: ${a+b}</h3><p>Toplam Skor: ${score}</p>`; }
+                    };
+                };
+                nextQ();
+                break;
+            }
+            case 'snake': {
+                stage.innerHTML = `<canvas id="snakeCanvas" width="240" height="240"></canvas><p style="font-size:0.8rem;margin-top:5px;">Yön tuşlarını kullanın</p>`;
+                const ctx = document.getElementById('snakeCanvas').getContext('2d');
+                let snake = [{x:120, y:120}], dx = 15, dy = 0, food = {x:60, y:60};
+                document.onkeydown = (e) => {
+                    if(e.key==='ArrowUp'&&dy===0){dx=0;dy=-15;}
+                    if(e.key==='ArrowDown'&&dy===0){dx=0;dy=15;}
+                    if(e.key==='ArrowLeft'&&dx===0){dx=-15;dy=0;}
+                    if(e.key==='ArrowRight'&&dx===0){dx=15;dy=0;}
+                };
+                activeInterval = setInterval(() => {
+                    const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+                    if (head.x<0||head.x>=240||head.y<0||head.y>=240) { clearInterval(activeInterval); return; }
+                    snake.unshift(head);
+                    if (head.x===food.x && head.y===food.y) {
+                        food = {x: Math.floor(Math.random()*16)*15, y: Math.floor(Math.random()*16)*15};
+                    } else snake.pop();
+                    ctx.fillStyle='#000'; ctx.fillRect(0,0,240,240);
+                    ctx.fillStyle='#fff'; ctx.fillRect(food.x, food.y, 14, 14);
+                    ctx.fillStyle='#ff6b00'; snake.forEach(p => ctx.fillRect(p.x, p.y, 14, 14));
+                }, 130);
+                break;
+            }
+            case 'ttt': {
+                let board = Array(9).fill(''), turn = 'X';
+                const draw = () => {
+                    stage.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,65px);gap:5px;">
+                        ${board.map((v,i)=>`<button class="game-btn" style="height:65px;font-size:1.5rem;margin:0;" onclick="moveTTT(${i})">${v}</button>`).join('')}
+                    </div><p style="margin-top:10px;">Sıra: ${turn}</p>`;
+                };
+                window.moveTTT = (i) => {
+                    if (!board[i]) { board[i] = turn; turn = turn === 'X' ? 'O' : 'X'; draw(); }
+                };
+                draw();
+                break;
+            }
+            case 'memory': {
+                const icons = ['🔥','🔥','⚡','⚡','🚀','🚀','💎','💎'];
+                icons.sort(() => Math.random() - 0.5);
+                let flipped = [];
+                stage.innerHTML = `<div style="display:grid;grid-template-columns:repeat(4,60px);gap:8px;">
+                    ${icons.map((ic, i) => `<button class="game-btn" style="height:60px;margin:0;" id="mem${i}" onclick="flipMem(${i},'${ic}')">?</button>`).join('')}
+                </div>`;
+                window.flipMem = (i, ic) => {
+                    const btn = document.getElementById('mem'+i);
+                    if (btn.innerText !== '?' || flipped.length >= 2) return;
+                    btn.innerText = ic;
+                    flipped.push({i, ic, btn});
+                    if (flipped.length === 2) {
+                        setTimeout(() => {
+                            if (flipped[0].ic !== flipped[1].ic) {
+                                flipped[0].btn.innerText = '?';
+                                flipped[1].btn.innerText = '?';
+                            }
+                            flipped = [];
+                        }, 600);
+                    }
+                };
+                break;
+            }
+            case 'dice': {
+                stage.innerHTML = `<h1 id="diceVal" style="font-size:4rem;">🎲</h1><button class="game-btn" onclick="document.getElementById('diceVal').innerText = Math.floor(Math.random()*6)+1">Zar At</button>`;
+                break;
+            }
+            case 'coin': {
+                stage.innerHTML = `<h2 id="coinVal" style="color:var(--orange);">YAZI MI TURA MI?</h2><br><button class="game-btn" onclick="document.getElementById('coinVal').innerText = Math.random()>0.5 ? 'YAZI' : 'TURA'">Parayı Fırlat</button>`;
+                break;
+            }
+            case 'color': {
+                const target = Math.floor(Math.random()*9);
+                stage.innerHTML = `<p>Farklı tondaki turuncu kutuyu bul!</p><br><div style="display:grid;grid-template-columns:repeat(3,65px);gap:8px;">
+                    ${Array(9).fill(0).map((_,i)=>`<div onclick="alert('${i===target?'Doğru buldun!':'Yanlış kutu!'}')" style="height:65px;border-radius:6px;cursor:pointer;background:${i===target?'#ff8822':'#ff6b00'};"></div>`).join('')}
+                </div>`;
+                break;
+            }
+            case 'scramble': {
+                const words = [{w:"TURUNCU", s:"UNRUTCU"}, {w:"YAPAYZEKA", s:"ZAYAPYEKA"}, {w:"OYUNCU", s:"NUYOCU"}];
+                const pick = words[Math.floor(Math.random()*words.length)];
+                stage.innerHTML = `<p>Karışık harflerden kelimeyi bul:</p><h2 style="color:var(--orange);letter-spacing:4px;margin:10px 0;">${pick.s}</h2>
+                    <input id="scrIn" style="padding:8px;"><button class="game-btn" onclick="alert(document.getElementById('scrIn').value.toUpperCase()==='${pick.w}'?'Doğru!':'Yanlış, tekrar dene!')">Kontrol Et</button>`;
+                break;
+            }
+            case 'mine': {
+                const bomb = Math.floor(Math.random()*9);
+                stage.innerHTML = `<p>Mayına basmadan kutuları aç!</p><br><div style="display:grid;grid-template-columns:repeat(3,60px);gap:6px;">
+                    ${Array(9).fill(0).map((_,i)=>`<button class="game-btn" style="height:60px;margin:0;" onclick="this.innerText='${i===bomb?'💣':'💎'}';if(${i===bomb})alert('BUM! Mayına bastın!')">?</button>`).join('')}
+                </div>`;
+                break;
+            }
+            case 'whack': {
+                let score = 0;
+                stage.innerHTML = `<p>Skor: <span id="wScore">0</span></p><div id="wGrid" style="display:grid;grid-template-columns:repeat(3,65px);gap:8px;margin-top:10px;"></div>`;
+                const grid = document.getElementById('wGrid');
+                activeInterval = setInterval(() => {
+                    const active = Math.floor(Math.random()*9);
+                    grid.innerHTML = Array(9).fill(0).map((_,i)=>`<button class="game-btn" style="height:60px;margin:0;background:${i===active?'#ff6b00':'#222'};" onclick="if(${i===active}){document.getElementById('wScore').innerText=++score}">${i===active?'🐹':''}</button>`).join('');
+                }, 750);
+                break;
+            }
+            case 'timer': {
+                let t = 0.0;
+                stage.innerHTML = `<p>Tam <b>5.0</b> saniyede durdur!</p><h1 id="tDisp" style="font-size:3rem;color:var(--orange);margin:10px 0;">0.0</h1>
+                    <button class="game-btn" id="tStop">DURDUR</button>`;
+                activeInterval = setInterval(() => { t += 0.1; document.getElementById('tDisp').innerText = t.toFixed(1); }, 100);
+                document.getElementById('tStop').onclick = () => {
+                    clearInterval(activeInterval);
+                    alert(`Skorun: ${t.toFixed(1)}s (Hedef: 5.0s)`);
+                };
+                break;
+            }
+            case 'pin': {
+                const pin = String(Math.floor(100 + Math.random()*900));
+                stage.innerHTML = `<p>3 haneli gizli şifreyi çöz (100-999)</p><br>
+                    <input id="pinIn" maxlength="3" style="padding:8px;width:90px;text-align:center;">
+                    <button class="game-btn" id="pinBtn">Dene</button><p id="pinHint" style="margin-top:10px;"></p>`;
+                document.getElementById('pinBtn').onclick = () => {
+                    const val = document.getElementById('pinIn').value;
+                    document.getElementById('pinHint').innerText = val === pin ? "KASA AÇILDI!" : (val < pin ? "Şifre daha büyük" : "Şifre daha küçük");
+                };
+                break;
+            }
+            case 'quiz': {
+                stage.innerHTML = `<p>Güneş sistemindeki en büyük gezegen hangisidir?</p><br>
+                    <button class="game-btn" onclick="alert('Yanlış!')">Mars</button>
+                    <button class="game-btn" onclick="alert('Doğru! Jüpiter en büyük gezegendir.')">Jüpiter</button>
+                    <button class="game-btn" onclick="alert('Yanlış!')">Satürn</button>`;
+                break;
+            }
+            case 'shooter': {
+                let hits = 0;
+                stage.innerHTML = `<p>Vurulan Hedef: <span id="shScore">0</span></p><div style="position:relative;width:100%;height:180px;background:#111;margin-top:10px;overflow:hidden;">
+                    <button id="targetBtn" class="game-btn" style="position:absolute;top:50px;left:50px;">👾</button></div>`;
+                const btn = document.getElementById('targetBtn');
+                btn.onclick = () => {
+                    document.getElementById('shScore').innerText = ++hits;
+                    btn.style.top = Math.random()*130 + 'px';
+                    btn.style.left = Math.random()*220 + 'px';
+                };
+                break;
+            }
+            case 'nummem': {
+                const num = Math.floor(10000 + Math.random()*90000);
+                stage.innerHTML = `<p>Sayıyı aklında tut:</p><h1 id="nmShow" style="color:var(--orange);">${num}</h1>`;
+                setTimeout(() => {
+                    stage.innerHTML = `<p>Sayı neydi?</p><input id="nmIn" style="padding:8px;"><button class="game-btn" onclick="alert(document.getElementById('nmIn').value=='${num}'?'Harika Hafıza!':'Yanlış, sayı ${num} idi.')">Kontrol</button>`;
+                }, 2000);
+                break;
+            }
+            case 'wheel': {
+                const prizes = ["100 Puan", "Süper Ödül", "Tekrar Çevir", "500 Puan", "Pas"];
+                stage.innerHTML = `<h2 id="whRes" style="color:var(--orange);">Çarkı Çevir!</h2><br>
+                    <button class="game-btn" onclick="document.getElementById('whRes').innerText = 'Kazancın: ' + ['100 Puan','Süper Ödül','Tekrar Çevir','500 Puan','Pas'][Math.floor(Math.random()*5)]">Çevir 🎡</button>`;
+                break;
+            }
+        }
+    }
+
+    // Yapay Zeka Sohbet Mantığı
+    function sendMessage() {
+        const input = document.getElementById('userInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        addMsg(text, 'user');
+        input.value = '';
+
+        setTimeout(() => {
+            const reply = generateAIResponse(text.toLowerCase());
+            addMsg(reply, 'ai');
+        }, 400);
+    }
+
+    function addMsg(text, sender) {
+        const box = document.getElementById('chatBox');
+        const div = document.createElement('div');
+        div.className = `msg ${sender}`;
+        div.innerText = text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function generateAIResponse(q) {
+        if (q.includes("öner") || q.includes("ne oynayayım") || q.includes("tavsiye")) {
+            const pick = games[Math.floor(Math.random() * games.length)];
+            return `Sana "${pick.title}" (${pick.cat}) oyununu öneririm! Sol taraftaki listeden ${pick.id}. sıradaki karta tıklayarak hemen oynayabilirsin.`;
+        }
+        if (q.includes("merhaba") || q.includes("selam")) {
+            return "Selam! Turuncu-siyah oyun üssüne hoş geldin. Hangi tür oyunları seversin? (Zeka, Arcade, Hız, Şans)";
+        }
+        if (q.includes("zeka") || q.includes("bulmaca")) {
+            return "Zeka ve bulmaca için Sayı Tahmin, Şifre Kırıcı ve Matematik Düellosu tam sana göre!";
+        }
+        if (q.includes("hız") || q.includes("aksiyon")) {
+            return "Reflekslerine güveniyorsan Refleks Testi, Köstebeğe Vur veya Hızlı Tıklama oyunlarını denemelisin.";
+        }
+        if (q.includes("kaç oyun")) {
+            return "Platformda şu an tam 20 adet oynanabilir mini oyun bulunuyor.";
+        }
+        return "Harika bir soru! İstersen sana rastgele bir oyun önerebilirim, sadece 'oyun öner' yazman yeterli.";
+    }
+
+    // Başlangıçta tüm oyunları yükle
+    renderGames(games);
+</script>
+</body>
+</html>
